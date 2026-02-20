@@ -1,67 +1,39 @@
 #pragma once
-#include <vector>
-#include <map>
-#include <cctype>    
-#include <string.h>
-class Encoder
-{
-public:
-	Encoder(std::string in);
-	~Encoder();
-	//0 - if there are no errors.
-	//Other values - there are errors
-	int eorr;
-	std::vector<bool> bitArray;
-private:
-	// convert the string to upper case
-	void toUpper(std::string &s); 
-	//List of valid characters
-	char sempl[46] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
-	//List of valid characters and their codes
-	std::map<char, int> tab1 = { {'0',0},
-								{'1',1},
-								{'2',2},
-								{'3',3},
-								{'4',4},
-								{'5',5},
-								{'6',6},
-								{'7',7},
-								{'8',8},
-								{'9',9},
-								{'A',10},
-								{'B',11},
-								{'C',12},
-								{'D',13},
-								{'E',14},
-								{'F',15},
-								{'G',16},
-								{'H',17},
-								{'I',18},
-								{'J',19},
-								{'K',20},
-								{'L',21},
-								{'M',22},
-								{'N',23},
-								{'O',24},
-								{'P',25},
-								{'Q',26},
-								{'R',27},
-								{'S',28},
-								{'T',29},
-								{'U',30},
-								{'V',31},
-								{'W',32},
-								{'X',33},
-								{'Y',34},
-								{'Z',35},
-								{' ',36},
-								{'$',37},
-								{'%',38},
-								{'*',39},
-								{'+',40},
-								{'-',41},
-								{'.',42},
-								{'/',43},
-								{':',44} };
-};
 
+#include <string>
+#include <vector>
+#include <cstdint>
+
+class Encoder {
+public:
+    explicit Encoder(const std::string& input);
+
+    bool ok() const;
+    const std::string& error() const;
+    const std::vector<std::vector<bool>>& matrix() const;
+
+private:
+    static constexpr int SIZE = 21; // QR Version 1
+    std::vector<std::vector<bool>> modules;
+    std::vector<std::vector<bool>> isFunction;
+    std::string errorMessage;
+
+    void initFunctionPatterns();
+    void drawFinder(int x, int y);
+    void drawTimingPatterns();
+    void drawDarkModule();
+    void reserveFormatInfo();
+
+    std::vector<uint8_t> makeDataCodewords(const std::string& input);
+    std::vector<uint8_t> makeEccCodewords(const std::vector<uint8_t>& data);
+    std::vector<bool> codewordsToBits(const std::vector<uint8_t>& data, const std::vector<uint8_t>& ecc);
+
+    void drawData(const std::vector<bool>& dataBits, int mask);
+    bool maskBit(int mask, int x, int y) const;
+    int penaltyScore() const;
+
+    void drawFormatBits(int mask);
+    int formatBits(int mask) const;
+
+    static uint8_t gfMul(uint8_t x, uint8_t y);
+};
